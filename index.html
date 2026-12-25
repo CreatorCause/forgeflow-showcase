@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FORGEFLOW — Intelligent Manufacturing &amp; Supply Chain Control Tower</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-badge">FF</span>
+          <div>
+            <div class="brand-title">FORGEFLOW</div>
+            <div class="brand-sub">Manufacturing &amp; Supply Chain Control Tower</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#walkthrough">Demo Video</a>
+          <a href="#atp-sim">Two-Pool ATP Simulator</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#security">Security</a>
+          <a href="#docs">Architecture Docs</a>
+          <a class="btn-outline" href="https://github.com/CreatorCause/forgeflow-showcase" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="pill-row">
+          <span class="pill pill-emerald">Java 21 LTS &middot; Spring Boot 4.2</span>
+          <span class="pill">PostgreSQL 18.7 &middot; Flyway V1–V8</span>
+          <span class="pill">React 19.3 &middot; TypeScript 7.0</span>
+          <span class="pill pill-amber">Portfolio Showcase (Source Private)</span>
+        </div>
+        <h1>Deterministic Supply Chain Control Tower for Inventory, Procurement &amp; Production Risk</h1>
+        <p class="lead">
+          Built as a clean-architecture modular monolith that connects time-phased two-pool ATP forecasting,
+          15-bucket PO commitment conservation, physical custody vs. carrier event separation, MVCC snapshot
+          risk scoring, and version-revalidated internal recovery actions.
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Backend Integration Tests</div>
+            <div class="kpi-val emerald">57 / 57</div>
+            <div class="kpi-note">JUnit 6.1 + PostgreSQL 18.7</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Frontend SPA Tests</div>
+            <div class="kpi-val emerald">7 / 7</div>
+            <div class="kpi-note">Vitest + React Testing Library</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Static &amp; Compiler Lint</div>
+            <div class="kpi-val">0 Warnings</div>
+            <div class="kpi-note">javac -Xlint:all &amp; strict TS</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Security &amp; DB Grants</div>
+            <div class="kpi-val">4 Classes</div>
+            <div class="kpi-note">RS256 JWT + Least-Privilege SQL</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="walkthrough" class="section">
+        <div class="section-head">
+          <h2>End-to-End Application Walkthrough</h2>
+          <p>Recorded from the live running FORGEFLOW Control Tower across Master Data, Two-Pool Forecast, PO Tranches, Custody Timeline, Risk Episodes, Recommendations, and Analytics.</p>
+        </div>
+        <div class="card video-card">
+          <video controls preload="metadata" playsinline src="assets/forgeflow.mp4">
+            Your browser does not support embedded MP4 playback. <a href="assets/forgeflow.mp4">Download walkthrough video</a>.
+          </video>
+        </div>
+      </section>
+
+      <section id="atp-sim" class="section">
+        <div class="section-head">
+          <h2>Interactive Two-Pool Forecast &amp; ATP Engine (Spec &sect;8)</h2>
+          <p>
+            Unlike naive single-pool formulas that let unreserved demand consume earmarked stock, FORGEFLOW tracks
+            <strong>Reserved</strong> and <strong>Free</strong> pools separately and evaluates <code>ATP(t)</code> strictly over future free-pool checkpoints.
+          </p>
+        </div>
+
+        <div class="card sim-grid">
+          <div class="sim-controls">
+            <div class="preset-row">
+              <button type="button" class="btn-chip active" data-preset="f01">F-01 Hard Reservation</button>
+              <button type="button" class="btn-chip" data-preset="f02">F-02 Future Supply Clears Demand</button>
+              <button type="button" class="btn-chip" data-preset="f03">F-03 Backlog &amp; Later Shortage</button>
+              <button type="button" class="btn-chip" data-preset="f08">F-08 No Auto Re-Pegging</button>
+            </div>
+
+            <div class="input-grid">
+              <label>
+                <span>Opening AVAILABLE On-Hand</span>
+                <input id="inp-opening" type="number" min="0" value="100" />
+              </label>
+              <label>
+                <span>Day 10 Unreserved Demand</span>
+                <input id="inp-d10u" type="number" min="0" value="15" />
+              </label>
+              <label>
+                <span>Day 15 Confirmed Usable Supply</span>
+                <input id="inp-s15" type="number" min="0" value="0" />
+              </label>
+              <label>
+                <span>Day 20 Firm Demand</span>
+                <input id="inp-d20" type="number" min="0" value="20" />
+              </label>
+              <label>
+                <span>Day 20 Hard-Reserved Qty</span>
+                <input id="inp-d20r" type="number" min="0" value="20" />
+              </label>
+              <label>
+                <span>Evaluate ATP At Day</span>
+                <select id="inp-atp-day">
+                  <option value="0">Day 0 (Now)</option>
+                  <option value="10" selected>Day 10</option>
+                  <option value="15">Day 15</option>
+                  <option value="20">Day 20</option>
+                </select>
+              </label>
+            </div>
+            <div id="sim-warning" class="banner-warn hidden"></div>
+          </div>
+
+          <div class="sim-output">
+            <div class="sim-metrics">
+              <div>
+                <span class="mini-label">Current Free-to-Reserve</span>
+                <strong id="out-free" class="mono emerald">80</strong>
+              </div>
+              <div>
+                <span class="mini-label">Opening Reserved Pool</span>
+                <strong id="out-res" class="mono">20</strong>
+              </div>
+              <div>
+                <span class="mini-label">ATP(t) Safe Promise</span>
+                <strong id="out-atp" class="mono emerald">65</strong>
+              </div>
+              <div>
+                <span class="mini-label">Ending Unreserved Backlog</span>
+                <strong id="out-backlog" class="mono">0</strong>
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Checkpoint</th>
+                  <th>Event</th>
+                  <th>Free Net</th>
+                  <th>Free Phys</th>
+                  <th>Resv Phys</th>
+                  <th>Backlog</th>
+                </tr>
+              </thead>
+              <tbody id="sim-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture" class="section">
+        <div class="section-head">
+          <h2>Modular Monolith &amp; Domain Invariants</h2>
+          <p>Strict internal module boundaries communicating solely via transactional application services.</p>
+        </div>
+        <div class="card-grid-3">
+          <article class="card">
+            <h3>15-Bucket PO Tranche Conservation</h3>
+            <p class="muted">
+              Every PO commitment tranche satisfies <code>SUM(15 buckets) == authorized_qty</code>. Pre-acceptance replacements cycle inside
+              the original partition without inflating OTD, while post-acceptance defects live in an isolated claim ledger.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Carrier Events &ne; Physical Stock</h3>
+            <p class="muted">
+              Carrier feeds never create inventory or override receipts. Physical receipts advance the dispatch floor via
+              <code>effective_dispatched = max(dispatch_evidence, physically_received)</code> and log persistent discrepancies.
+            </p>
+          </article>
+          <article class="card">
+            <h3>Snapshot &rarr; Compute &rarr; Freshness Gate</h3>
+            <p class="muted">
+              Forecasts, supplier scorecards, and risk scores capture canonical inputs under short PostgreSQL <code>REPEATABLE READ</code> snapshots;
+              recovery execution locks rows in sorted order and rejects stale vectors with <code>409 STALE_RECOMMENDATION</code>.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="security" class="section">
+        <div class="section-head">
+          <h2>Security &amp; PostgreSQL Hardening</h2>
+          <p>Production-minded auth lifecycle, non-hierarchical RBAC, and DB-layer append-only protection.</p>
+        </div>
+        <div class="card-grid-2">
+          <div class="card">
+            <h3>Stateless Auth &amp; CSRF Architecture</h3>
+            <ul class="clean-list">
+              <li>First-party RS256 5-minute access JWT validated with explicit <code>kid</code> pinning and startup keypair signature challenge.</li>
+              <li>Rotating HttpOnly refresh token cookie with family reuse detection, revocation, and cross-tab <code>BroadcastChannel</code> coordination.</li>
+              <li><code>BCrypt(10)</code> hashing + 5-failure progressive lockout + non-hierarchical 9-role RBAC &amp; self-role-grant prohibition.</li>
+              <li>Mandatory <code>Idempotency-Key</code> with SHA-256 request payload validation on financial/custody/commitment mutations.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>PostgreSQL 18.7 Role Separation</h3>
+            <ul class="clean-list">
+              <li>Schema owner role separated from runtime application role (validated at startup).</li>
+              <li><strong>Class 1 (Reference):</strong> <code>SELECT</code> only (<code>roles</code>, <code>flyway_schema_history</code>).</li>
+              <li><strong>Class 2 (22 Immutable Tables):</strong> <code>SELECT, INSERT</code> only — <code>UPDATE</code>, <code>DELETE</code>, <code>TRUNCATE</code> denied by PostgreSQL.</li>
+              <li><strong>Class 3 &amp; 4:</strong> Explicit least-privilege allowlists with <code>TRUNCATE</code> revoked across all 67 tables.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="docs" class="section">
+        <div class="section-head">
+          <h2>Architecture &amp; Verification Documents</h2>
+          <p>Curated portfolio overview documents (full source code, schemas, and OpenAPI specs are maintained privately and available for live interview walkthroughs).</p>
+        </div>
+        <div class="doc-grid">
+          <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/ARCHITECTURE_OVERVIEW.md" target="_blank" rel="noopener noreferrer"><span>Architecture Overview</span><small>Modular monolith &amp; domain invariants</small></a>
+          <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/SECURITY_DESIGN.md" target="_blank" rel="noopener noreferrer"><span>Security Design</span><small>RS256 JWT, RBAC &amp; PostgreSQL least-privilege</small></a>
+          <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/VERIFICATION_REPORT.md" target="_blank" rel="noopener noreferrer"><span>Verification Report</span><small>57/57 backend + 7/7 frontend + zero warnings</small></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span>FORGEFLOW Portfolio Showcase &middot; Built by <a href="https://github.com/CreatorCause" target="_blank" rel="noopener noreferrer">CreatorCause</a></span>
+        <span>Full implementation hosted in a private repository &middot; Available for technical review on request</span>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
