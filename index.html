@@ -13,15 +13,16 @@
           <span class="brand-badge">FF</span>
           <div>
             <div class="brand-title">FORGEFLOW</div>
-            <div class="brand-sub">Manufacturing &amp; Supply Chain Control Tower</div>
+            <div class="brand-sub">Deterministic Supply Chain &amp; Manufacturing Control Tower</div>
           </div>
         </div>
         <nav class="nav">
-          <a href="#walkthrough">Demo Video</a>
-          <a href="#atp-sim">Two-Pool ATP Simulator</a>
-          <a href="#architecture">Architecture</a>
+          <a href="#walkthrough">Walkthrough</a>
+          <a href="#architecture-diagram">Architecture</a>
+          <a href="#atp-sim">Two-Pool ATP Chart</a>
+          <a href="#po-visualizer">15-Bucket FSM</a>
           <a href="#security">Security</a>
-          <a href="#docs">Architecture Docs</a>
+          <a href="#docs">CSE Docs</a>
           <a class="btn-outline" href="https://github.com/CreatorCause/forgeflow-showcase" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
         </nav>
       </div>
@@ -31,37 +32,41 @@
       <section class="hero">
         <div class="pill-row">
           <span class="pill pill-emerald">Java 21 LTS &middot; Spring Boot 4.2</span>
-          <span class="pill">PostgreSQL 18.7 &middot; Flyway V1–V8</span>
-          <span class="pill">React 19.3 &middot; TypeScript 7.0</span>
-          <span class="pill pill-amber">Portfolio Showcase (Source Private)</span>
+          <span class="pill">PostgreSQL 18.7 &middot; MVCC &amp; Advisory Locks</span>
+          <span class="pill">React 19.3 &middot; TypeScript 7.0 SPA</span>
+          <span class="pill pill-amber">Portfolio Showcase (Full Source Private)</span>
         </div>
-        <h1>Deterministic Supply Chain Control Tower for Inventory, Procurement &amp; Production Risk</h1>
+        <h1>Deterministic Control Tower Engineered with Mathematical Conservation, MVCC Snapshots &amp; Least-Privilege SQL</h1>
         <p class="lead">
-          Built as a clean-architecture modular monolith that connects time-phased two-pool ATP forecasting,
-          15-bucket PO commitment conservation, physical custody vs. carrier event separation, MVCC snapshot
-          risk scoring, and version-revalidated internal recovery actions.
+          Architected as a modular monolith integrating <code>O((D + S) log(D + S))</code> discrete-event Two-Pool ATP forecasting,
+          15-state PO tranche finite automata, physical custody separation, sorted deadlock-free pessimistic locking, and
+          4-class PostgreSQL role allowlists.
         </p>
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">Backend Integration Tests</div>
+            <div class="kpi-label">Backend Integration &amp; Race Tests</div>
             <div class="kpi-val emerald">57 / 57</div>
-            <div class="kpi-note">JUnit 6.1 + PostgreSQL 18.7</div>
+            <div class="kpi-bar"><span style="width: 100%"></span></div>
+            <div class="kpi-note">JUnit 6.1.3 + Live PostgreSQL 18.7</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Frontend SPA Tests</div>
+            <div class="kpi-label">Frontend SPA Workflow Suite</div>
             <div class="kpi-val emerald">7 / 7</div>
+            <div class="kpi-bar"><span style="width: 100%"></span></div>
             <div class="kpi-note">Vitest + React Testing Library</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Static &amp; Compiler Lint</div>
+            <div class="kpi-label">Compiler &amp; Type Strictness</div>
             <div class="kpi-val">0 Warnings</div>
-            <div class="kpi-note">javac -Xlint:all &amp; strict TS</div>
+            <div class="kpi-bar"><span style="width: 100%"></span></div>
+            <div class="kpi-note">javac -Xlint:all (280 files) &amp; TS 7.0</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Security &amp; DB Grants</div>
-            <div class="kpi-val">4 Classes</div>
-            <div class="kpi-note">RS256 JWT + Least-Privilege SQL</div>
+            <div class="kpi-label">DB Immutability Allowlist</div>
+            <div class="kpi-val">22 Tables</div>
+            <div class="kpi-bar"><span style="width: 100%"></span></div>
+            <div class="kpi-note">UPDATE / DELETE / TRUNCATE Denied</div>
           </div>
         </div>
       </section>
@@ -69,7 +74,7 @@
       <section id="walkthrough" class="section">
         <div class="section-head">
           <h2>End-to-End Application Walkthrough</h2>
-          <p>Recorded from the live running FORGEFLOW Control Tower across Master Data, Two-Pool Forecast, PO Tranches, Custody Timeline, Risk Episodes, Recommendations, and Analytics.</p>
+          <p>Recorded from the live FORGEFLOW Control Tower across Master Data, Two-Pool Forecast, PO Tranches, Logistics Custody Timeline, Risk Episodes, Recovery Execution, and Analytics.</p>
         </div>
         <div class="card video-card">
           <video controls preload="metadata" playsinline src="assets/forgeflow.mp4">
@@ -78,12 +83,113 @@
         </div>
       </section>
 
+      <section id="architecture-diagram" class="section">
+        <div class="section-head">
+          <h2>Systems Architecture &amp; Dependency Topology</h2>
+          <p>Four-tier Modular Monolith enforcing vertical domain boundaries, two-phase MVCC snapshot capture, and strict runtime DB role separation.</p>
+        </div>
+
+        <div class="card svg-wrap">
+          <svg viewBox="0 0 1040 410" class="arch-svg" role="img" aria-label="FORGEFLOW Modular Monolith and Security Architecture Diagram">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+              </marker>
+              <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+              </marker>
+            </defs>
+
+            <!-- Layer 1: Client SPA -->
+            <rect x="20" y="20" width="210" height="370" rx="12" fill="#0b1223" stroke="#1e293b" stroke-width="1.5" />
+            <text x="125" y="48" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">CLIENT TIER (SPA)</text>
+            <text x="125" y="66" text-anchor="middle" fill="#94a3b8" font-size="11">React 19.3 + TypeScript 7.0</text>
+            <rect x="36" y="88" width="178" height="58" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="125" y="112" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">12 Composite Views</text>
+            <text x="125" y="130" text-anchor="middle" fill="#94a3b8" font-size="10">Lazy Recharts + Inline Errors</text>
+            <rect x="36" y="164" width="178" height="66" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="125" y="188" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">Memory-Only JWT</text>
+            <text x="125" y="206" text-anchor="middle" fill="#94a3b8" font-size="10">Zero localStorage Tokens</text>
+            <text x="125" y="220" text-anchor="middle" fill="#34d399" font-size="10">Stable Idempotency Keys</text>
+            <rect x="36" y="248" width="178" height="64" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="125" y="272" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">BroadcastChannel</text>
+            <text x="125" y="290" text-anchor="middle" fill="#94a3b8" font-size="10">Single-Flight Refresh Sync</text>
+
+            <!-- Layer 2: Security Filter Chain -->
+            <rect x="268" y="20" width="210" height="370" rx="12" fill="#0b1223" stroke="#1e293b" stroke-width="1.5" />
+            <text x="373" y="48" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">SECURITY BOUNDARY</text>
+            <text x="373" y="66" text-anchor="middle" fill="#94a3b8" font-size="11">Spring Security 7.2</text>
+            <rect x="284" y="88" width="178" height="58" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="373" y="112" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">SPA CSRF &amp; CORS</text>
+            <text x="373" y="130" text-anchor="middle" fill="#94a3b8" font-size="10">Cookie Auth Protection</text>
+            <rect x="284" y="164" width="178" height="66" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="373" y="188" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">RS256 kid Decoder</text>
+            <text x="373" y="206" text-anchor="middle" fill="#94a3b8" font-size="10">5-Min Stateless Claims</text>
+            <text x="373" y="220" text-anchor="middle" fill="#fbbf24" font-size="10">Keypair Self-Challenge</text>
+            <rect x="284" y="248" width="178" height="64" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="373" y="272" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="600">9-Role SoD Matrix</text>
+            <text x="373" y="290" text-anchor="middle" fill="#94a3b8" font-size="10">Non-Hierarchical Least Priv</text>
+            <rect x="284" y="328" width="178" height="46" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="373" y="355" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">RFC 9457 ProblemDetail</text>
+
+            <!-- Layer 3: Modular Monolith -->
+            <rect x="516" y="20" width="246" height="370" rx="12" fill="#0b1223" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.5" />
+            <text x="639" y="48" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">MODULAR MONOLITH</text>
+            <text x="639" y="66" text-anchor="middle" fill="#94a3b8" font-size="11">Java 21 + Spring Boot 4.2</text>
+            <rect x="532" y="88" width="102" height="54" rx="7" fill="#0f172a" stroke="#334155" />
+            <text x="583" y="112" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">BOM &amp; Prod</text>
+            <text x="583" y="128" text-anchor="middle" fill="#94a3b8" font-size="9">Alloc Guards</text>
+            <rect x="644" y="88" width="102" height="54" rx="7" fill="#0f172a" stroke="#334155" />
+            <text x="695" y="112" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">Inventory</text>
+            <text x="695" y="128" text-anchor="middle" fill="#34d399" font-size="9">2-Pool ATP</text>
+            <rect x="532" y="154" width="102" height="54" rx="7" fill="#0f172a" stroke="#334155" />
+            <text x="583" y="178" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">Procurement</text>
+            <text x="583" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">15-Bucket PO</text>
+            <rect x="644" y="154" width="102" height="54" rx="7" fill="#0f172a" stroke="#334155" />
+            <text x="695" y="178" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">Shipments</text>
+            <text x="695" y="194" text-anchor="middle" fill="#94a3b8" font-size="9">Custody Floor</text>
+            <rect x="532" y="220" width="214" height="62" rx="8" fill="#06281e" stroke="#10b981" stroke-opacity="0.5" />
+            <text x="639" y="244" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">MVCC Snapshot &amp; Pure Calculators</text>
+            <text x="639" y="262" text-anchor="middle" fill="#a7f3d0" font-size="9.5">REPEATABLE READ Capture &rarr; Sorted Version Lock</text>
+            <rect x="532" y="296" width="214" height="78" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="639" y="320" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">SHA-256 Idempotency Engine</text>
+            <text x="639" y="338" text-anchor="middle" fill="#94a3b8" font-size="9.5">Deterministic BigDecimal Scale</text>
+            <text x="639" y="354" text-anchor="middle" fill="#94a3b8" font-size="9.5">Advisory Lock Reversal Guard</text>
+
+            <!-- Layer 4: PostgreSQL -->
+            <rect x="800" y="20" width="220" height="370" rx="12" fill="#0b1223" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5" />
+            <text x="910" y="48" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">POSTGRESQL 18.7</text>
+            <text x="910" y="66" text-anchor="middle" fill="#94a3b8" font-size="11">Dual-Role Hardening</text>
+            <rect x="816" y="88" width="188" height="62" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="910" y="112" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">22 Append-Only Tables</text>
+            <text x="910" y="129" text-anchor="middle" fill="#34d399" font-size="9.5">SELECT, INSERT Only</text>
+            <text x="910" y="142" text-anchor="middle" fill="#fb7185" font-size="9">UPDATE/DELETE/TRUNCATE Denied</text>
+            <rect x="816" y="166" width="188" height="62" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="910" y="190" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">Mutable Workflow State</text>
+            <text x="910" y="208" text-anchor="middle" fill="#94a3b8" font-size="9.5">SELECT, INSERT, UPDATE</text>
+            <text x="910" y="220" text-anchor="middle" fill="#fb7185" font-size="9">DELETE &amp; TRUNCATE Denied</text>
+            <rect x="816" y="244" width="188" height="58" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="910" y="268" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="600">Pessimistic Lock Guards</text>
+            <text x="910" y="286" text-anchor="middle" fill="#94a3b8" font-size="9.5">FOR UPDATE + Unique Partial Index</text>
+            <rect x="816" y="318" width="188" height="56" rx="8" fill="#1e1b10" stroke="#fbbf24" stroke-opacity="0.45" />
+            <text x="910" y="341" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="600">Separate Schema Owner</text>
+            <text x="910" y="358" text-anchor="middle" fill="#94a3b8" font-size="9.5">Flyway DDL Migrations Only</text>
+
+            <!-- Connectors -->
+            <line x1="230" y1="198" x2="266" y2="198" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="478" y1="198" x2="514" y2="198" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="762" y1="198" x2="798" y2="198" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="762" y1="346" x2="814" y2="346" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-amber)" />
+          </svg>
+        </div>
+      </section>
+
       <section id="atp-sim" class="section">
         <div class="section-head">
-          <h2>Interactive Two-Pool Forecast &amp; ATP Engine (Spec &sect;8)</h2>
+          <h2>Interactive Two-Pool Discrete-Event ATP Simulator</h2>
           <p>
-            Unlike naive single-pool formulas that let unreserved demand consume earmarked stock, FORGEFLOW tracks
-            <strong>Reserved</strong> and <strong>Free</strong> pools separately and evaluates <code>ATP(t)</code> strictly over future free-pool checkpoints.
+            Running in <code>O((D + S) log(D + S))</code> time, FORGEFLOW separates hard <strong>Reserved</strong> earmarks from the <strong>Free</strong> pool
+            so earlier unreserved demand never silently consumes earmarked stock. Adjust parameters or load spec presets to see the live step-curve.
           </p>
         </div>
 
@@ -91,9 +197,9 @@
           <div class="sim-controls">
             <div class="preset-row">
               <button type="button" class="btn-chip active" data-preset="f01">F-01 Hard Reservation</button>
-              <button type="button" class="btn-chip" data-preset="f02">F-02 Future Supply Clears Demand</button>
-              <button type="button" class="btn-chip" data-preset="f03">F-03 Backlog &amp; Later Shortage</button>
-              <button type="button" class="btn-chip" data-preset="f08">F-08 No Auto Re-Pegging</button>
+              <button type="button" class="btn-chip" data-preset="f02">F-02 Future Supply</button>
+              <button type="button" class="btn-chip" data-preset="f03">F-03 Backlog &amp; Shortage</button>
+              <button type="button" class="btn-chip" data-preset="f08">F-08 No Auto Re-Peg</button>
             </div>
 
             <div class="input-grid">
@@ -149,6 +255,17 @@
                 <strong id="out-backlog" class="mono">0</strong>
               </div>
             </div>
+
+            <div class="chart-box">
+              <div class="chart-legend">
+                <span><i class="dot dot-free"></i> Free Physical</span>
+                <span><i class="dot dot-res"></i> Reserved Physical</span>
+                <span><i class="dot dot-atp"></i> ATP(t) Floor</span>
+                <span><i class="dot dot-back"></i> Unreserved Backlog</span>
+              </div>
+              <svg id="sim-chart-svg" viewBox="0 0 600 185" class="sim-svg" role="img" aria-label="Two-pool forecast time-series chart"></svg>
+            </div>
+
             <table class="data-table">
               <thead>
                 <tr>
@@ -166,58 +283,66 @@
         </div>
       </section>
 
-      <section id="architecture" class="section">
+      <section id="po-visualizer" class="section">
         <div class="section-head">
-          <h2>Modular Monolith &amp; Domain Invariants</h2>
-          <p>Strict internal module boundaries communicating solely via transactional application services.</p>
+          <h2>15-Bucket PO Tranche Conservation &amp; Custody Floor Visualizer</h2>
+          <p>
+            Every PO tranche forms a closed partition across 15 mutually exclusive buckets where <code>&Sigma; b_i = Q_auth</code>.
+            Explore how FORGEFLOW prevents double-counting when receipts precede dispatch evidence or QA rejects defective units.
+          </p>
         </div>
-        <div class="card-grid-3">
-          <article class="card">
-            <h3>15-Bucket PO Tranche Conservation</h3>
-            <p class="muted">
-              Every PO commitment tranche satisfies <code>SUM(15 buckets) == authorized_qty</code>. Pre-acceptance replacements cycle inside
-              the original partition without inflating OTD, while post-acceptance defects live in an isolated claim ledger.
-            </p>
-          </article>
-          <article class="card">
-            <h3>Carrier Events &ne; Physical Stock</h3>
-            <p class="muted">
-              Carrier feeds never create inventory or override receipts. Physical receipts advance the dispatch floor via
-              <code>effective_dispatched = max(dispatch_evidence, physically_received)</code> and log persistent discrepancies.
-            </p>
-          </article>
-          <article class="card">
-            <h3>Snapshot &rarr; Compute &rarr; Freshness Gate</h3>
-            <p class="muted">
-              Forecasts, supplier scorecards, and risk scores capture canonical inputs under short PostgreSQL <code>REPEATABLE READ</code> snapshots;
-              recovery execution locks rows in sorted order and rejects stale vectors with <code>409 STALE_RECOMMENDATION</code>.
-            </p>
-          </article>
+
+        <div class="card">
+          <div class="preset-row" id="po-presets">
+            <button type="button" class="btn-chip active" data-po="open">1. Approved PO (10 Authorized)</button>
+            <button type="button" class="btn-chip" data-po="floor">2. Early Physical Custody Floor (6 Received)</button>
+            <button type="button" class="btn-chip" data-po="remedy">3. QA Rejects 3 &rarr; Replacement Due</button>
+            <button type="button" class="btn-chip" data-po="claim">4. Post-Acceptance Defect Claim (Separate Ledger)</button>
+          </div>
+
+          <div class="po-status-strip">
+            <div>
+              <span class="mini-label">Partition Conservation</span>
+              <strong id="po-sum-badge" class="mono emerald">10 / 10 Conserved</strong>
+            </div>
+            <div>
+              <span class="mini-label">Custody Floor Rule</span>
+              <strong id="po-floor-badge" class="mono">max(0 evid, 0 recv) = 0</strong>
+            </div>
+            <div>
+              <span class="mini-label">Supplier OTD Impact</span>
+              <strong id="po-otd-badge" class="mono">Isolated to 1st Receipt</strong>
+            </div>
+          </div>
+
+          <div id="po-bar" class="po-bar" aria-label="15-bucket proportional conservation bar"></div>
+          <div id="po-legend" class="po-legend"></div>
+          <p id="po-explain" class="muted po-explain"></p>
         </div>
       </section>
 
       <section id="security" class="section">
         <div class="section-head">
-          <h2>Security &amp; PostgreSQL Hardening</h2>
-          <p>Production-minded auth lifecycle, non-hierarchical RBAC, and DB-layer append-only protection.</p>
+          <h2>Cryptographic, Concurrency &amp; Database Security Controls</h2>
+          <p>Engineered to fail closed under concurrency contention, replay attempts, and privilege boundary tests.</p>
         </div>
         <div class="card-grid-2">
           <div class="card">
-            <h3>Stateless Auth &amp; CSRF Architecture</h3>
+            <h3>Stateless Auth, CSRF &amp; Idempotency</h3>
             <ul class="clean-list">
-              <li>First-party RS256 5-minute access JWT validated with explicit <code>kid</code> pinning and startup keypair signature challenge.</li>
-              <li>Rotating HttpOnly refresh token cookie with family reuse detection, revocation, and cross-tab <code>BroadcastChannel</code> coordination.</li>
-              <li><code>BCrypt(10)</code> hashing + 5-failure progressive lockout + non-hierarchical 9-role RBAC &amp; self-role-grant prohibition.</li>
-              <li>Mandatory <code>Idempotency-Key</code> with SHA-256 request payload validation on financial/custody/commitment mutations.</li>
+              <li>First-party <code>5</code>-minute <code>RS256</code> JWT kept purely in JS memory, validated with explicit <code>kid</code> pinning and startup keypair verification.</li>
+              <li>Rotating <code>HttpOnly</code> refresh cookies with family reuse detection (<code>O(1)</code> revocation on replay) and <code>BroadcastChannel</code> multi-tab single-flight sync.</li>
+              <li><code>BCrypt(10)</code> credential hashing + 5-failure progressive lockout + strict non-hierarchical 9-role RBAC &amp; Separation of Duties.</li>
+              <li>Mandatory <code>Idempotency-Key</code> verified against canonical <code>SHA-256</code> request digests across financial, custody, and recovery writes.</li>
             </ul>
           </div>
           <div class="card">
-            <h3>PostgreSQL 18.7 Role Separation</h3>
+            <h3>PostgreSQL 18.7 Hardening &amp; Lock Ordering</h3>
             <ul class="clean-list">
-              <li>Schema owner role separated from runtime application role (validated at startup).</li>
-              <li><strong>Class 1 (Reference):</strong> <code>SELECT</code> only (<code>roles</code>, <code>flyway_schema_history</code>).</li>
-              <li><strong>Class 2 (22 Immutable Tables):</strong> <code>SELECT, INSERT</code> only — <code>UPDATE</code>, <code>DELETE</code>, <code>TRUNCATE</code> denied by PostgreSQL.</li>
-              <li><strong>Class 3 &amp; 4:</strong> Explicit least-privilege allowlists with <code>TRUNCATE</code> revoked across all 67 tables.</li>
+              <li>Strict split between schema-owner migration role and non-owner application runtime role validated at startup.</li>
+              <li><strong>Class 1 (Reference):</strong> <code>SELECT</code> only; <strong>Class 2 (22 Immutable Ledgers):</strong> <code>SELECT, INSERT</code> only (<code>UPDATE</code>/<code>DELETE</code>/<code>TRUNCATE</code> denied by PostgreSQL).</li>
+              <li>Total deterministic UUID lock ordering (<code>SELECT ... FOR UPDATE</code>) eliminates circular lock-wait deadlocks.</li>
+              <li>Transaction-scoped advisory locks + partial unique index guarantee at-most-once ledger reversals without mutating append-only history.</li>
             </ul>
           </div>
         </div>
@@ -225,21 +350,30 @@
 
       <section id="docs" class="section">
         <div class="section-head">
-          <h2>Architecture &amp; Verification Documents</h2>
-          <p>Curated portfolio overview documents (full source code, schemas, and OpenAPI specs are maintained privately and available for live interview walkthroughs).</p>
+          <h2>Engineering Architecture &amp; Verification Documents</h2>
+          <p>Detailed systems documentation with Mermaid architecture diagrams and verification matrices (full source code kept privately for live technical interviews).</p>
         </div>
         <div class="doc-grid">
-          <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/ARCHITECTURE_OVERVIEW.md" target="_blank" rel="noopener noreferrer"><span>Architecture Overview</span><small>Modular monolith &amp; domain invariants</small></a>
-          <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/SECURITY_DESIGN.md" target="_blank" rel="noopener noreferrer"><span>Security Design</span><small>RS256 JWT, RBAC &amp; PostgreSQL least-privilege</small></a>
-          <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/VERIFICATION_REPORT.md" target="_blank" rel="noopener noreferrer"><span>Verification Report</span><small>57/57 backend + 7/7 frontend + zero warnings</small></a>
+          <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/ARCHITECTURE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">
+            <span>Architecture &amp; Domain Invariants</span>
+            <small>Modular monolith topology, O((D+S) log(D+S)) ATP &amp; locking matrix</small>
+          </a>
+          <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/SECURITY_DESIGN.md" target="_blank" rel="noopener noreferrer">
+            <span>Security &amp; Privilege Design</span>
+            <small>RS256 JWT rotation, RBAC SoD &amp; 4-class PostgreSQL allowlists</small>
+          </a>
+          <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/VERIFICATION_REPORT.md" target="_blank" rel="noopener noreferrer">
+            <span>Engineering Verification Report</span>
+            <small>57/57 backend tests, 7/7 SPA tests, javac 0 warnings &amp; DB proofs</small>
+          </a>
         </div>
       </section>
     </main>
 
     <footer class="footer">
       <div class="container footer-inner">
-        <span>FORGEFLOW Portfolio Showcase &middot; Built by <a href="https://github.com/CreatorCause" target="_blank" rel="noopener noreferrer">CreatorCause</a></span>
-        <span>Full implementation hosted in a private repository &middot; Available for technical review on request</span>
+        <span>FORGEFLOW Engineering Showcase &middot; Built by <a href="https://github.com/CreatorCause" target="_blank" rel="noopener noreferrer">CreatorCause</a></span>
+        <span>Full implementation maintained in a separate private repository &middot; Available for live code walkthroughs on request</span>
       </div>
     </footer>
 
