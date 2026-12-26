@@ -462,6 +462,67 @@
           </div>
         </div>
 
+        <div class="card svg-wrap" style="margin-top: 1rem;">
+          <svg viewBox="0 0 1040 245" class="arch-svg" role="img" aria-label="Deadlock-Free Total-Order Lock Acquisition and 4-Class PostgreSQL Least-Privilege Matrix">
+            <defs>
+              <marker id="arrow-lock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+            </defs>
+
+            <!-- Left Panel: Total-Order Acyclic Lock Acquisition -->
+            <rect x="16" y="16" width="495" height="213" rx="12" fill="#0b1223" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5" />
+            <text x="263" y="42" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="700">ACYCLIC WAIT-FOR GRAPH VIA TOTAL ORDER (table_rank, UUID)</text>
+            <text x="263" y="60" text-anchor="middle" fill="#94a3b8" font-size="10.5">All concurrent TXs sort lock targets in O(M log M) before PESSIMISTIC_WRITE</text>
+
+            <rect x="34" y="80" width="96" height="44" rx="7" fill="#0f172a" stroke="#34d399" stroke-opacity="0.7" />
+            <text x="82" y="100" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="700">Guard Row</text>
+            <text x="82" y="114" text-anchor="middle" fill="#34d399" font-size="9.5">Rank 1</text>
+
+            <rect x="160" y="80" width="102" height="44" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.7" />
+            <text x="211" y="100" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="700">UUID A &lt; B</text>
+            <text x="211" y="114" text-anchor="middle" fill="#38bdf8" font-size="9.5">Rank 2 (Sorted)</text>
+
+            <rect x="292" y="80" width="102" height="44" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.7" />
+            <text x="343" y="100" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="700">UUID B &lt; C</text>
+            <text x="343" y="114" text-anchor="middle" fill="#38bdf8" font-size="9.5">Rank 3 (Sorted)</text>
+
+            <rect x="418" y="80" width="76" height="44" rx="7" fill="#0f172a" stroke="#fbbf24" stroke-opacity="0.7" />
+            <text x="456" y="100" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="700">Commit</text>
+            <text x="456" y="114" text-anchor="middle" fill="#fbbf24" font-size="9.5">ACID</text>
+
+            <line x1="130" y1="102" x2="158" y2="102" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-lock)" />
+            <line x1="262" y1="102" x2="290" y2="102" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-lock)" />
+            <line x1="394" y1="102" x2="416" y2="102" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrow-lock)" />
+
+            <rect x="34" y="144" width="460" height="66" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="264" y="165" text-anchor="middle" fill="#a7f3d0" font-size="10.5" font-weight="600">Proof Sketch: Every edge Ti -&gt; Tj implies rank(held) &lt; rank(requested)</text>
+            <text x="264" y="183" text-anchor="middle" fill="#94a3b8" font-size="10">Cycle T1 -&gt; T2 -&gt; ... -&gt; T1 would yield r1 &lt; r2 &lt; ... &lt; r1 (Contradiction).</text>
+            <text x="264" y="199" text-anchor="middle" fill="#94a3b8" font-size="10">Result: AB-BA Deadlocks Impossible; FIFO queue at Guard Row.</text>
+
+            <!-- Right Panel: 4-Class PostgreSQL Least-Privilege Roles -->
+            <rect x="529" y="16" width="495" height="213" rx="12" fill="#0b1223" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.5" />
+            <text x="776" y="42" text-anchor="middle" fill="#34d399" font-size="12.5" font-weight="700">POSTGRESQL 18.7 ROLE ISOLATION &amp; 4-CLASS ALLOWLISTS</text>
+            <text x="776" y="60" text-anchor="middle" fill="#94a3b8" font-size="10.5">Schema Owner runs Flyway V1-V8 DDL only; Runtime Role holds 0 TRUNCATE grants</text>
+
+            <rect x="548" y="76" width="218" height="58" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="657" y="96" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Class 1: Reference / History</text>
+            <text x="657" y="114" text-anchor="middle" fill="#94a3b8" font-size="10">SELECT Only (Zero Mutation)</text>
+
+            <rect x="784" y="76" width="222" height="58" rx="8" fill="#071f1a" stroke="#34d399" stroke-opacity="0.7" />
+            <text x="895" y="96" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">Class 2: 22 Append-Only</text>
+            <text x="895" y="114" text-anchor="middle" fill="#a7f3d0" font-size="10">SELECT, INSERT Only (No UPD/DEL)</text>
+
+            <rect x="548" y="148" width="218" height="62" rx="8" fill="#0f172a" stroke="#334155" />
+            <text x="657" y="169" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">Class 3: Workflow Aggregates</text>
+            <text x="657" y="187" text-anchor="middle" fill="#94a3b8" font-size="10">SELECT, INSERT, UPDATE Only</text>
+
+            <rect x="784" y="148" width="222" height="62" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-opacity="0.55" />
+            <text x="895" y="169" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">Class 4: Lifecycle &amp; Sessions</text>
+            <text x="895" y="187" text-anchor="middle" fill="#94a3b8" font-size="10">SELECT, INSERT, UPDATE, DELETE</text>
+          </svg>
+        </div>
+
         <div class="card" style="margin-top: 1rem;">
           <h3>Architectural Trade-Offs Matrix</h3>
           <div class="table-wrap">
@@ -565,6 +626,10 @@
           <p>Detailed systems documentation with Mermaid architecture diagrams, deadlock proof, STRIDE matrix, and verification breakdowns (full source code kept privately for live technical interviews).</p>
         </div>
         <div class="doc-grid">
+          <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/ADR_SYSTEM_DESIGN.md" target="_blank" rel="noopener noreferrer">
+            <span>Architecture Decision Records (ADRs)</span>
+            <small>ADR-001 to ADR-005: Monolith vs Microservices, Two-Pool ATP, Guards &amp; SQL Roles</small>
+          </a>
           <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/ARCHITECTURE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">
             <span>Architecture, Deadlock Proof &amp; Invariants</span>
             <small>Modular monolith, O((D+S) log(D+S)) ATP, total-order lock proof &amp; race catalog</small>

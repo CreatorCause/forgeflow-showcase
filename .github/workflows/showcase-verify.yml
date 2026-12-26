@@ -1,0 +1,60 @@
+name: Showcase Hygiene & Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout showcase repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify JS syntax
+        run: node --check app.js
+
+      - name: Verify DOM anchors, CSP hygiene, and documentation integrity
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const html = fs.readFileSync("index.html", "utf8");
+            const js = fs.readFileSync("app.js", "utf8");
+            const requiredIds = [
+              "inp-opening", "inp-d10u", "inp-s15", "inp-d20", "inp-d20r", "inp-atp-day",
+              "out-free", "out-res", "out-atp", "out-backlog", "sim-chart-svg", "sim-tbody",
+              "po-bar", "po-legend", "po-explain", "race-hazard", "race-primitive", "race-guarantee"
+            ];
+            for (const id of requiredIds) {
+              if (!html.includes(`id="${id}"`)) throw new Error(`Missing id in index.html: ${id}`);
+            }
+            for (const bad of ["inner" + "HTML", "ev" + "al(", "PRIVATE " + "KEY"]) {
+              if (html.includes(bad) || js.includes(bad)) {
+                throw new Error(`Disallowed sink or token found: ${bad}`);
+              }
+            }
+            const requiredDocs = [
+              "README.md",
+              "docs/ARCHITECTURE_OVERVIEW.md",
+              "docs/SECURITY_DESIGN.md",
+              "docs/VERIFICATION_REPORT.md",
+              "docs/ADR_SYSTEM_DESIGN.md"
+            ];
+            for (const d of requiredDocs) {
+              if (!fs.existsSync(d) || fs.statSync(d).size < 500) {
+                throw new Error(`Doc missing or too small: ${d}`);
+              }
+            }
+            if (!fs.existsSync(path.join("assets", "forgeflow.mp4"))) {
+              throw new Error("Walkthrough video missing");
+            }
+            console.log("Showcase DOM, CSP Hygiene & Documentation Integrity: OK");
+          '

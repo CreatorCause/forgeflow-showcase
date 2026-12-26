@@ -1,5 +1,6 @@
 # FORGEFLOW — Intelligent Manufacturing & Supply Chain Control Tower
 
+[![Showcase CI](https://github.com/CreatorCause/forgeflow-showcase/actions/workflows/showcase-verify.yml/badge.svg)](https://github.com/CreatorCause/forgeflow-showcase/actions/workflows/showcase-verify.yml)
 [![Live Showcase](https://img.shields.io/badge/Live_Demo-GitHub_Pages-10b981?style=for-the-badge)](https://creatorcause.github.io/forgeflow-showcase/)
 [![Java](https://img.shields.io/badge/Java-21_LTS-f97316?style=for-the-badge&logo=openjdk&logoColor=white)](docs/ARCHITECTURE_OVERVIEW.md)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.2.0-6db33f?style=for-the-badge&logo=springboot&logoColor=white)](docs/ARCHITECTURE_OVERVIEW.md)
@@ -16,9 +17,12 @@
 
 ## Recruiter & Technical Reviewer Fast-Scan Index
 
+> **Suggested Review Paths:** **2-Minute Scan:** Launch the [Live Hosted Showcase](https://creatorcause.github.io/forgeflow-showcase/) &rarr; inspect Two-Pool ATP (`F-01`..`F-08`), 15-Bucket PO FSM, and Concurrency Race Explorer &middot; **5-Minute Architectural Review:** Read the [ADRs (`ADR-001`..`ADR-005`)](docs/ADR_SYSTEM_DESIGN.md) &amp; [Architecture Overview](docs/ARCHITECTURE_OVERVIEW.md) &middot; **15-Minute Deep Audit:** Inspect the [STRIDE Security Design](docs/SECURITY_DESIGN.md), [Verification &amp; DR Report](docs/VERIFICATION_REPORT.md), and `2m 29s` [Walkthrough Recording](assets/forgeflow.mp4).
+
 | Review Focus | What to Inspect | Link |
 |---|---|---|
 | **Interactive Demo & Video** | Live Two-Pool ATP step-chart (`F-01`–`F-08`), 15-Bucket PO visualizer, `O(M log M)` lock-order & race explorer, `2m 29s` walkthrough | [**Live Hosted Showcase**](https://creatorcause.github.io/forgeflow-showcase/) |
+| **Architecture Decision Records** | Formal trade-off records `ADR-001`..`ADR-005` (Monolith vs Microservices, Two-Pool vs Aggregate, Guards vs Serializable, SQL Roles) | [`docs/ADR_SYSTEM_DESIGN.md`](docs/ADR_SYSTEM_DESIGN.md) |
 | **Systems Architecture & Deadlock Proof** | `4`-layer modular monolith, strict total-order `PESSIMISTIC_WRITE` (`≺`), concurrency race catalog, exact `BigDecimal` & timezone rules | [`docs/ARCHITECTURE_OVERVIEW.md`](docs/ARCHITECTURE_OVERVIEW.md) |
 | **Security & STRIDE Threat Model** | `RS256` JWT + refresh-token family revocation, `BroadcastChannel` tab sync, `9`-role non-hierarchical RBAC + SoD, `4`-class SQL allowlists | [`docs/SECURITY_DESIGN.md`](docs/SECURITY_DESIGN.md) |
 | **Testing & Verification Evidence** | `57/57` JUnit 6 + PostgreSQL 18.7 integration/concurrency suite, `7/7` Vitest specs, `0` `javac -Xlint:all` warnings, `pg_dump`/`pg_restore` DR | [`docs/VERIFICATION_REPORT.md`](docs/VERIFICATION_REPORT.md) |
@@ -105,6 +109,11 @@ flowchart TB
 | **Snapshot Consistency** | **Two-Phase MVCC (`REPEATABLE READ, READ ONLY`) + Write-Time Version Vector Lock** | Global `SERIALIZABLE` retries or long pessimistic read locks | Guarantees snapshot consistency across multi-table risk/scorecard queries without serialization aborts on high-write transactional tables, while blocking stale action execution via `409 Conflict`. |
 | **Phantom Allocation Guard** | **Per-(Warehouse, Material) Serialization Guard Row + Sorted `PESSIMISTIC_WRITE`** | Optimistic version checks alone | `SELECT ... FOR UPDATE` on existing rows cannot lock non-existent phantom rows; acquiring the deterministic guard row forces competing order approvals/releases into a FIFO total order. |
 | **Browser Auth Storage** | **In-Memory `RS256` JWT + `HttpOnly` Rotating Refresh Family + `BroadcastChannel`** | Storing JWTs in `localStorage` / `sessionStorage` | Neutralizes XSS token exfiltration while preventing multi-tab refresh race false positives through `BroadcastChannel` single-flight coordination. |
+
+> Full context, considered alternatives, and formal consequences are documented in [`docs/ADR_SYSTEM_DESIGN.md`](docs/ADR_SYSTEM_DESIGN.md) (`ADR-001`–`ADR-005`).
+
+### Capacity & Resource Envelope (8 GB Target Host)
+- **JVM & Connection Budget:** Verified end-to-end execution within `-Xms256m -Xmx1024m` heap bounds, HikariCP pool capped at `<= 5`, `67` Flyway-managed PostgreSQL `18.7` relations (`V1`–`V8`), serial `-T1` Maven runs, and lazy route-split `Recharts` bundles.
 
 ---
 
