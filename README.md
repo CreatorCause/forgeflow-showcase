@@ -7,26 +7,48 @@
 [![React](https://img.shields.io/badge/React-19.3.1_|_TS_7.0-0ea5e9?style=for-the-badge&logo=react&logoColor=white)](docs/ARCHITECTURE_OVERVIEW.md)
 [![Verification](https://img.shields.io/badge/Tests-57_Backend_|_7_Frontend-10b981?style=for-the-badge)](docs/VERIFICATION_REPORT.md)
 
-**Interactive Portfolio Showcase & Live Two-Pool ATP Simulator:** **https://creatorcause.github.io/forgeflow-showcase/**  
+**Interactive Portfolio Showcase, Two-Pool ATP Simulator & 15-Bucket Visualizer:** **https://creatorcause.github.io/forgeflow-showcase/**  
 **Author:** [`CreatorCause`](https://github.com/CreatorCause)
 
-> **Intellectual Property & Access Notice:** This public showcase repository hosts the **architecture specifications, formal domain invariants, algorithmic complexity notes, security design, interactive GitHub Pages engineering demo, and full UI walkthrough video** for hiring managers and engineering interviewers. The complete Java backend, React TypeScript SPA, and Flyway SQL migrations reside in a **private repository** and can be demonstrated live during technical interviews.
+> **Intellectual Property & Access Notice:** This public showcase repository hosts the **architecture specifications, formal domain invariants, concurrency & deadlock proofs, algorithmic complexity analysis, STRIDE security threat model, verification report, interactive GitHub Pages engineering demo, and full UI walkthrough video** for hiring managers and technical interviewers. The complete Java backend, React TypeScript SPA, and Flyway SQL migrations reside in a **private repository** and can be demonstrated live during technical interviews.
 
 ---
 
-## Executive Overview
+## Recruiter & Technical Reviewer Fast-Scan Index
 
-**FORGEFLOW** is a deterministic, audit-grade **Modular Monolith Control Tower** built for manufacturing and supply chain execution. Rather than treating inventory, procurement, logistics, and production as disconnected CRUD tables, FORGEFLOW enforces **strict mathematical conservation laws**, **MVCC snapshot reproducibility**, **deadlock-free pessimistic locking**, and **defense-in-depth PostgreSQL privilege isolation**.
-
-### Key Engineering Contributions
-
-| Engineering Area | Computer Science & Systems Concept Applied | Verified Guarantee |
+| Review Focus | What to Inspect | Link |
 |---|---|---|
-| **Discrete-Event Forecast & ATP** | Chronological Two-Pool Sweepline Engine in `O((D + S) log(D + S))` with Demand-Before-Supply Tie Cursor | Hard reservations cannot be consumed by unreserved demand; terminal horizon prevents empty-set `ATP` bugs |
-| **Snapshot & Risk Pipeline** | Two-Phase MVCC Capture (`REPEATABLE READ, READ ONLY`) + Pure Compute + `409 Conflict` Freshness Vector Check | Zero torn multi-query snapshots; deterministic canonical `SHA-256` replay |
-| **Concurrency & Idempotency** | Deterministic Sorted Lock Acquisition + Per-Key Allocation Serialization + Advisory Transaction Locks | Zero oversell races; single movement reversal enforced atomically; safe retries via `SHA-256` payload digest |
-| **Custody & Procurement Automata** | 15-State Mutually Exclusive Conservation Partition (`sum = Q_auth`) + Monotonic Custody Floor | Carrier events never create stock; late dispatch events never double-count verified physical receipts |
-| **Cryptographic & DB Security** | Stateless `5`-min RS256 JWT (`kid`-pinned) + Rotating Refresh Token Families + 4-Class SQL Role Allowlists | `O(1)` token-family compromise revocation; PostgreSQL denies `UPDATE`/`DELETE`/`TRUNCATE` on immutable ledgers |
+| **Interactive Demo & Video** | Live Two-Pool ATP step-chart (`F-01`–`F-08`), 15-Bucket PO visualizer, `O(M log M)` lock-order & race explorer, `2m 29s` walkthrough | [**Live Hosted Showcase**](https://creatorcause.github.io/forgeflow-showcase/) |
+| **Systems Architecture & Deadlock Proof** | `4`-layer modular monolith, strict total-order `PESSIMISTIC_WRITE` (`≺`), concurrency race catalog, exact `BigDecimal` & timezone rules | [`docs/ARCHITECTURE_OVERVIEW.md`](docs/ARCHITECTURE_OVERVIEW.md) |
+| **Security & STRIDE Threat Model** | `RS256` JWT + refresh-token family revocation, `BroadcastChannel` tab sync, `9`-role non-hierarchical RBAC + SoD, `4`-class SQL allowlists | [`docs/SECURITY_DESIGN.md`](docs/SECURITY_DESIGN.md) |
+| **Testing & Verification Evidence** | `57/57` JUnit 6 + PostgreSQL 18.7 integration/concurrency suite, `7/7` Vitest specs, `0` `javac -Xlint:all` warnings, `pg_dump`/`pg_restore` DR | [`docs/VERIFICATION_REPORT.md`](docs/VERIFICATION_REPORT.md) |
+| **End-to-End Video Recording** | Direct repository playback across all 12 composite operational views | [`assets/forgeflow.mp4`](assets/forgeflow.mp4) |
+
+---
+
+## Engineering Problem Statement
+
+Conventional enterprise CRUD prototypes break down under real manufacturing concurrency, partial custody events, and hard material reservations:
+
+1. **Silent Earmark Theft in Forecasts:** Naive net-balance math (`Net(t) - later_demand`) collapses reserved and free stock into one aggregate curve, allowing an unreserved requirement to silently consume inventory already earmarked for a critical later production order.
+2. **Phantom Priority Bypass under `READ COMMITTED`:** Row-level locks (`SELECT ... FOR UPDATE`) on existing rows cannot stop a concurrent transaction from committing a newly approved earlier-priority demand row in parallel.
+3. **Torn Multi-Query Risk & Score Snapshots:** Aggregating cohort deliveries, QA inspections, and open demand across separate `READ COMMITTED` queries produces inconsistent inputs under concurrent writes and irreproducible decisions.
+4. **Custody vs. Carrier Ambiguity & Double-Counting:** Treating carrier webhook reports as stock movements, or rewriting PO quantities on pre-acceptance rejections, breaks quantity conservation and hides vendor delays.
+5. **Database Role & Token Escalation:** Letting application code connect as the PostgreSQL schema owner allows arbitrary DDL/truncation upon SQL or application bugs, while persistent `localStorage` tokens expose sessions to XSS.
+
+**FORGEFLOW** resolves all five failure classes mathematically and architecturally inside a self-contained, local-first modular monolith engineered to run comfortably on an 8 GB RAM workstation.
+
+---
+
+## Key Engineering Contributions & Complexity Bounds
+
+| Engineering Domain | Computer Science & Systems Mechanism | Asymptotic Bound / Invariant |
+|---|---|---|
+| **Two-Pool Discrete-Event ATP Engine** | Chronological sweepline separating `Reserved` physical stock from `FreeNetBalance` with an opening overdue partition, same-timestamp demand-before-supply cursor (`needBy > priority > approvedAt > UUID`), and terminal horizon checkpoint | `O((D + S) log(D + S))` time, `O(D + S)` space; `INCOMPLETE_HORIZON` yields `ATP = null` (never guesses over an empty set) |
+| **Two-Phase MVCC Snapshot Capture** | Multi-query state capture in a short `REPEATABLE READ, READ ONLY` transaction; pure Java computation outside locks; write-time `PESSIMISTIC_WRITE` version-vector revalidation (`409 Conflict` if stale) | Zero torn multi-query snapshots; zero long-held DB locks during ranking or scorecard evaluation |
+| **Deadlock-Free Total-Order Locking** | Strict total-order (`table_rank`, `UUID`) acquisition for `SELECT ... FOR UPDATE`, per-(warehouse, material) `demand_allocation_guards` phantom lock, and `pg_advisory_xact_lock` + partial unique index on reversals | Acyclic Wait-For Graph (`O(M log M)` key sort for `M` lines); at-most-once append-only movement reversal |
+| **Finite-State Custody Automata** | Bijective **15-bucket PO tranche partition** (`∑ b_i = Q_auth`), **10-bucket post-acceptance claim ledger**, monotonic custody floor (`max(dispatch_evidence_qty, physically_received_qty)`), zero-sum ledger (`∑ signed_qty = 0`) | Strictly conserved mass/quantity balance across partial dispatches, early receipts, rejections, replacements, and holds |
+| **Cryptographic Auth & SQL Least Privilege** | `5`-min in-memory `RS256` JWT (`kid`-pinned + startup signature challenge) + rotating `HttpOnly` refresh families + `BroadcastChannel` sync + `4`-class SQL allowlists under a non-owner runtime role | `O(1)` indexed token-family compromise revocation; `22` append-only relations enforce SQL `UPDATE`/`DELETE`/`TRUNCATE` denial |
 
 ---
 
@@ -35,48 +57,58 @@
 ```mermaid
 flowchart TB
     subgraph Client["Client Tier (React 19.3 + TypeScript 7.0 SPA)"]
-        UI["12 Composite Operational Views"]
-        MEM["In-Memory Access JWT & Idempotency Slot Cache"]
-        BC["BroadcastChannel Multi-Tab Session Sync"]
+        UI["12 Composite Operational Views (Lazy Recharts Analytics)"]
+        MEM["In-Memory RS256 Access JWT & Stable Idempotency Cache"]
+        BC["BroadcastChannel Single-Flight Multi-Tab Session Sync"]
     end
 
     subgraph Edge["Security & API Boundary (Spring Security 7.2)"]
-        CORS["Explicit-Origin CORS & Headers"]
+        CORS["Explicit-Origin CORS & Security Headers"]
         CSRF["SPA Double-Submit CSRF Filter"]
         JWT["RS256 kid-Pinned Bearer Decoder"]
-        RBAC["Non-Hierarchical 9-Role PreAuthorize + SoD"]
+        RBAC["Non-Hierarchical 9-Role PreAuthorize + Separation of Duties"]
     end
 
-    subgraph App["Modular Monolith Core (Java 21 + Spring Boot 4.2)"]
+    subgraph App["Modular Monolith Core (Java 21 LTS + Spring Boot 4.2.0)"]
         ID["Identity & Access"]
         MD["Master Data & Suppliers"]
-        BOM["BOM & Production"]
-        INV["Inventory Ledger & Two-Pool ATP"]
-        PROC["Procurement & Remedies"]
-        SHIP["Shipments & Custody"]
-        RISK["MVCC Risk, Ranking & Simulation"]
+        BOM["BOM & Production Demand"]
+        INV["Inventory Ledger, Holds & Two-Pool ATP"]
+        PROC["Procurement, Remedies & Claims"]
+        SHIP["Shipments & Physical Custody"]
+        RISK["MVCC Risk, Normalized Ranker & What-If Sandbox"]
     end
 
     subgraph DB["PostgreSQL 18.7 (Dual-Role Least Privilege)"]
-        OWN["Schema Owner Role (Flyway DDL Only)"]
+        OWN["Schema Owner Role (Flyway V1–V8 DDL Only)"]
         RUN["Non-Owner Runtime Role (4-Class Allowlists)"]
         LEDGER["22 Append-Only Ledger & Evidence Relations"]
-        MUT["Workflow Aggregates & Allocation Guards"]
+        MUT["Workflow Aggregates & Allocation Serialization Guards"]
     end
 
-    Client -->|"HTTPS + Bearer JWT / HttpOnly Cookie"| Edge
+    Client -->|"HTTPS + Bearer JWT / HttpOnly Refresh Cookie"| Edge
     Edge --> App
-    App -->|"TransactionTemplate + Pessimistic Locks"| RUN
+    App -->|"TransactionTemplate + Total-Order FOR UPDATE"| RUN
     RUN -->|"SELECT, INSERT Only"| LEDGER
     RUN -->|"SELECT, INSERT, UPDATE"| MUT
-    OWN -.->|"Schema Migrations Only"| DB
+    OWN -.->|"Versioned Migrations Only"| DB
 ```
 
 ---
 
-## Two-Pool Discrete-Event ATP & Snapshot Pipeline
+## Architectural Trade-Offs & Design Decisions
 
-Standard naive net-balance forecasts (`Net(t) - later_demand`) fail under hard earmarks and ties. FORGEFLOW splits physical stock and firm demand into non-overlapping **Reserved** and **Free** pools:
+| Decision Axis | Chosen Approach in FORGEFLOW | Rejected Alternative | Systems Rationale |
+|---|---|---|---|
+| **Service Topology** | **Modular Monolith** with strict `api` → `application` → `domain` ← `infrastructure` boundaries | Distributed Microservices + Kafka | Eliminates distributed 2PC/Saga complexity across ACID inventory/PO invariants while preserving deterministic single-transaction boundaries and low memory footprint (`<= 1 GB` JVM heap). |
+| **Forecasting Semantics** | **Two-Pool Discrete-Event Sweepline** (`FreeNetBalance` vs `Reserved`) | Single aggregate `Net(t) - later_demand` | Prevents unreserved demand from consuming hard-earmarked physical stock and credits confirmed supply arriving before later unreserved requirements. |
+| **Snapshot Consistency** | **Two-Phase MVCC (`REPEATABLE READ, READ ONLY`) + Write-Time Version Vector Lock** | Global `SERIALIZABLE` retries or long pessimistic read locks | Guarantees snapshot consistency across multi-table risk/scorecard queries without serialization aborts on high-write transactional tables, while blocking stale action execution via `409 Conflict`. |
+| **Phantom Allocation Guard** | **Per-(Warehouse, Material) Serialization Guard Row + Sorted `PESSIMISTIC_WRITE`** | Optimistic version checks alone | `SELECT ... FOR UPDATE` on existing rows cannot lock non-existent phantom rows; acquiring the deterministic guard row forces competing order approvals/releases into a FIFO total order. |
+| **Browser Auth Storage** | **In-Memory `RS256` JWT + `HttpOnly` Rotating Refresh Family + `BroadcastChannel`** | Storing JWTs in `localStorage` / `sessionStorage` | Neutralizes XSS token exfiltration while preventing multi-tab refresh race false positives through `BroadcastChannel` single-flight coordination. |
+
+---
+
+## Two-Pool Discrete-Event ATP & Snapshot Pipeline
 
 ```mermaid
 flowchart LR
@@ -87,14 +119,14 @@ flowchart LR
     DEM -->|"Unreserved Remainder"| FREE
     SUP["Supplier-Confirmed Supply"] -->|"Clears Oldest Unreserved Backlog First"| FREE
     FREE -->|"min FreeNetBalance at or after t"| ATP["ATP(t) Safe Promise"]
-    RESV -->|"No Auto Re-Pegging"| INVAR["Reserved Integrity Verified"]
+    RESV -->|"No Auto Re-Pegging in V1"| INVAR["Reserved Integrity Verified"]
 ```
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Planner as Production / Supply Planner
-    participant API as Risk & Recovery API
+    participant API as Risk & Recovery Engine
     participant RO as "PostgreSQL (REPEATABLE READ, READ ONLY)"
     participant Engine as Pure Deterministic Ranker
     participant RW as "PostgreSQL (READ COMMITTED + FOR UPDATE)"
@@ -102,17 +134,40 @@ sequenceDiagram
     Planner->>API: Trigger Risk Assessment / Recommendation Generation
     API->>RO: Capture multi-query state from single MVCC snapshot
     RO-->>API: Canonical input payload + sorted entity version vector
-    API->>Engine: Compute risk factors & 0-100 ranking (zero DB locks held)
-    Engine-->>API: Ranked candidates + feasibility gates + explanation
+    API->>Engine: Evaluate feasibility gates & 0–100 ranking (zero DB locks held)
+    Engine-->>API: Ranked candidates + cost_normalization_scale vs hard budget gate
     API->>RW: Persist immutable snapshot + SHA-256 canonical digest
     Note over Planner,RW: Later Execution Stage
     Planner->>API: Execute Accepted Action (+ Mandatory Idempotency-Key)
-    API->>RW: Lock source records in deterministic sorted UUID order
+    API->>RW: Acquire PESSIMISTIC_WRITE locks in total order (table, UUID)
     alt Any source entity version differs
         RW-->>Planner: 409 Conflict (Stale Recommendation Vector)
-    else All versions match & authority verified
-        RW-->>Planner: Commit internal command + audit log entry
+    else All versions match & RBAC authority verified
+        RW-->>Planner: Execute internal command + append audit log
     end
+```
+
+---
+
+## Procurement Custody Automata & Post-Acceptance Isolation
+
+```mermaid
+stateDiagram-v2
+    [*] --> OPEN_UNALLOCATED: PO Tranche Approved
+    OPEN_UNALLOCATED --> ALLOCATED_NOT_DISPATCHED: Shipment Allocation
+    ALLOCATED_NOT_DISPATCHED --> DISPATCHED_NOT_CARRIER_CONFIRMED: Dispatch Evidence / Physical Receipt Floor
+    DISPATCHED_NOT_CARRIER_CONFIRMED --> RECEIVED_PENDING_INSPECTION: Verified Goods Receipt (Quarantined)
+    RECEIVED_PENDING_INSPECTION --> ACCEPTED_FULFILLED: QA Acceptance (Available)
+    RECEIVED_PENDING_INSPECTION --> REJECTED_PENDING_REMEDY: QA Rejection (Within Q_auth)
+    REJECTED_PENDING_REMEDY --> REPLACEMENT_DUE: Pre-Acceptance Replacement Agreed
+    REPLACEMENT_DUE --> ACCEPTED_FULFILLED: Replacement Accepted
+    OPEN_UNALLOCATED --> BUYER_CANCELLED: Pre-Due Buyer Cancellation
+
+    note right of ACCEPTED_FULFILLED
+      Post-acceptance latent defects never mutate
+      ACCEPTED_FULFILLED; they enter a separate
+      10-bucket Supplier Claim Ledger & Return Hold.
+    end note
 ```
 
 ---
@@ -121,15 +176,15 @@ sequenceDiagram
 
 | Metric | Result | Reference |
 |---|---|---|
-| **Backend Integration, Concurrency & Unit Suite** | **57 / 57 Passing** (`0` failures, `0` errors, `0` skipped) | [Verification Report](docs/VERIFICATION_REPORT.md) |
-| **Frontend SPA Build & Workflow Tests** | **7 / 7 Passing** (Vitest + React Testing Library); strict TS (`0` errors) | [Verification Report](docs/VERIFICATION_REPORT.md) |
-| **Compiler Strictness** | `javac -Xlint:all` across 280 files: **0 Warnings, 0 Errors** | [Verification Report](docs/VERIFICATION_REPORT.md) |
-| **Database Privilege Verification** | Verified `UPDATE` / `DELETE` / `TRUNCATE` denial across 22 append-only relations | [Security Design](docs/SECURITY_DESIGN.md) |
-| **Architecture & Domain Deep Dives** | Modular monolith, invariants, transaction patterns | [Architecture Overview](docs/ARCHITECTURE_OVERVIEW.md) |
+| **Backend Integration, Concurrency & Unit Suite** | **57 / 57 Passing** (`0` failures, `0` errors, `0` skipped) against live PostgreSQL `18.7` | [`docs/VERIFICATION_REPORT.md`](docs/VERIFICATION_REPORT.md) |
+| **Frontend SPA Build & Workflow Tests** | **7 / 7 Passing** (Vitest + React Testing Library); strict TypeScript (`0` errors) | [`docs/VERIFICATION_REPORT.md`](docs/VERIFICATION_REPORT.md) |
+| **Compiler Strictness** | `javac -Xlint:all` across `280` Java files (`262` main + `18` test): **0 Warnings, 0 Errors** | [`docs/VERIFICATION_REPORT.md`](docs/VERIFICATION_REPORT.md) |
+| **Database Privilege Verification** | Verified `UPDATE` / `DELETE` / `TRUNCATE` denial across all `22` Class 2 append-only relations; `0` `TRUNCATE` grants | [`docs/SECURITY_DESIGN.md`](docs/SECURITY_DESIGN.md) |
+| **Disaster Recovery & Packaging Hygiene** | Verified `pg_dump -Fc` -> `pg_restore` schema/balance parity; `0` secrets or local configs in packaged JAR | [`docs/VERIFICATION_REPORT.md`](docs/VERIFICATION_REPORT.md) |
 
 ---
 
 ## Walkthrough & Live Interactive Demo
 
-- **Hosted Interactive Site (Two-Pool ATP Simulator + 15-Bucket Visualizer + Architecture Diagrams):** https://creatorcause.github.io/forgeflow-showcase/
-- **UI Walkthrough Video:** [`assets/forgeflow.mp4`](assets/forgeflow.mp4) (2m 29s end-to-end showcase recording across Master Data, Two-Pool Forecast, Procurement Tranches, Logistics Custody Timeline, Risk & Recovery, and Analytics).
+- **Hosted Interactive Site (Two-Pool ATP Simulator, 15-Bucket Visualizer, Total-Order Concurrency Explorer & Architecture Diagrams):** https://creatorcause.github.io/forgeflow-showcase/
+- **UI Walkthrough Video:** [`assets/forgeflow.mp4`](assets/forgeflow.mp4) (2m 29s end-to-end recording across Master Data, Two-Pool Forecast, Procurement Tranches, Logistics Custody Timeline, Risk & Recovery, and Analytics).

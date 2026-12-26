@@ -388,5 +388,57 @@ document.querySelectorAll('#po-presets .btn-chip').forEach((btn) => {
   el(id).addEventListener('change', computeTwoPoolForecast);
 });
 
+const RACE_CASES = {
+  phantom: {
+    hazard:
+      'Under PostgreSQL READ COMMITTED, SELECT ... FOR UPDATE only locks existing demand rows—a concurrent transaction can still insert and approve an earlier-due order while a later order is reserving stock.',
+    primitive:
+      'Per-(warehouse_id, material_id) guard rows in demand_allocation_guards acquired via PESSIMISTIC_WRITE before priority queue checks (needBy > priority > approvedAt > UUID).',
+    guarantee:
+      'Forces competing order releases on the same stock pool into a strict FIFO queue, eliminating priority inversions cleanly without global SERIALIZABLE retry storms.',
+  },
+  oversell: {
+    hazard:
+      'Two parallel threads releasing distinct production orders concurrently read on_hand - reserved = 50 and each attempt to commit a 35-unit reservation, over-committing physical inventory.',
+    primitive:
+      'Collect all affected (location, material, condition) rows, sort strictly by total order (table_rank, UUID), and acquire SELECT ... FOR UPDATE sequentially inside one ACID transaction.',
+    guarantee:
+      'Sorting in O(M log M) ensures a strictly acyclic Wait-For Graph (no AB-BA deadlocks) while DB CHECK constraints enforce on_hand >= reserved >= 0.',
+  },
+  reversal: {
+    hazard:
+      'Because the application runtime role has zero UPDATE privileges on Class 2 append-only ledger groups, two concurrent reversal requests cannot serialize on a mutable status column.',
+    primitive:
+      'Transaction-scoped PostgreSQL advisory lock (pg_advisory_xact_lock) keyed on the original movement group UUID, paired with partial unique index uq_single_movement_reversal.',
+    guarantee:
+      'Guarantees at-most-once exact inverse compensating group creation while preserving PostgreSQL-enforced immutability on historical movement tables.',
+  },
+  stale: {
+    hazard:
+      'A recommendation generated from a clean MVCC snapshot at t0 can become unsafe if stock is consumed or a PO tranche shrinks before a user clicks Execute at t1.',
+    primitive:
+      'Write-time PESSIMISTIC_WRITE locks across the entire persisted version vector (assessment, demand requirement, production order, PO, and tranche balance).',
+    guarantee:
+      'Compares live database versions under lock before executing any mutation, failing closed with HTTP 409 Conflict whenever upstream truth has shifted.',
+  },
+};
+
+function renderRaceCase(key) {
+  const c = RACE_CASES[key];
+  if (!c || !el('race-hazard')) return;
+  el('race-hazard').textContent = c.hazard;
+  el('race-primitive').textContent = c.primitive;
+  el('race-guarantee').textContent = c.guarantee;
+}
+
+document.querySelectorAll('#race-presets .btn-chip').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#race-presets .btn-chip').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderRaceCase(btn.dataset.race);
+  });
+});
+
 computeTwoPoolForecast();
 renderPoScenario('open');
+renderRaceCase('phantom');

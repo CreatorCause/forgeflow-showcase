@@ -30,6 +30,7 @@
           <a href="#po-visualizer">15-Bucket FSM</a>
           <a href="#concurrency">MVCC &amp; Locks</a>
           <a href="#security">Security</a>
+          <a href="#engineering-depth">CS &amp; STRIDE</a>
           <a href="#docs">CSE Docs</a>
           <a class="btn-outline" href="https://github.com/CreatorCause/forgeflow-showcase" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
         </nav>
@@ -377,6 +378,32 @@
             <line x1="670" y1="104" x2="718" y2="104" stroke="#34d399" stroke-width="2" marker-end="url(#arrow-mvcc)" />
           </svg>
         </div>
+
+        <div class="card" style="margin-top: 1rem;">
+          <div class="preset-bar">
+            <span class="preset-label">Concurrency Race &amp; Deadlock-Freedom Explorer:</span>
+            <div class="btn-group" id="race-presets">
+              <button class="btn-chip active" data-race="phantom">Phantom Order Release</button>
+              <button class="btn-chip" data-race="oversell">Concurrent Stock Oversell</button>
+              <button class="btn-chip" data-race="reversal">Double Ledger Reversal</button>
+              <button class="btn-chip" data-race="stale">Stale Recommendation Vector</button>
+            </div>
+          </div>
+          <div class="race-grid">
+            <div class="race-box">
+              <span class="race-k">Database Hazard</span>
+              <p id="race-hazard"></p>
+            </div>
+            <div class="race-box">
+              <span class="race-k">FORGEFLOW Concurrency Primitive</span>
+              <p id="race-primitive"></p>
+            </div>
+            <div class="race-box">
+              <span class="race-k">Deadlock &amp; Complexity Guarantee</span>
+              <p id="race-guarantee"></p>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="security" class="section">
@@ -406,23 +433,149 @@
         </div>
       </section>
 
+      <section id="engineering-depth" class="section">
+        <div class="section-head">
+          <h2>CS Complexity Bounds, Architectural Trade-Offs &amp; STRIDE Threat Model</h2>
+          <p>Formal bounds, systems engineering decisions, and threat-model proofs designed for staff-level architectural review.</p>
+        </div>
+
+        <div class="complexity-grid">
+          <div class="card complexity-card">
+            <span class="tag-badge">Forecast Sweepline</span>
+            <div class="complexity-val">O((D + S) log(D + S))</div>
+            <p class="muted">Merges <code>D</code> firm production demands and <code>S</code> committed supply segments into one linear two-pool timeline with a deterministic terminal horizon checkpoint.</p>
+          </div>
+          <div class="card complexity-card">
+            <span class="tag-badge">Deadlock Freedom</span>
+            <div class="complexity-val">O(M log M) Lock Sort</div>
+            <p class="muted">Acquiring multi-row <code>PESSIMISTIC_WRITE</code> locks strictly in ascending <code>(table_rank, UUID)</code> order guarantees an acyclic PostgreSQL Wait-For Graph.</p>
+          </div>
+          <div class="card complexity-card">
+            <span class="tag-badge">Token Compromise</span>
+            <div class="complexity-val">O(1) Family Revoke</div>
+            <p class="muted">Indexed refresh-token family revocation immediately terminates stolen cookie lineages upon replay while limiting bearer exposure to 5-min in-memory JWTs.</p>
+          </div>
+          <div class="card complexity-card">
+            <span class="tag-badge">Exact Arithmetic</span>
+            <div class="complexity-val">NUMERIC(20,6) &amp; UTC</div>
+            <p class="muted">Zero IEEE-754 floats: fixed-point <code>BigDecimal</code> quantities, <code>CEILING</code> BOM explosion rounding, UTC storage, and warehouse IANA local cohort boundaries.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 1rem;">
+          <h3>Architectural Trade-Offs Matrix</h3>
+          <div class="table-wrap">
+            <table class="tradeoff-table">
+              <thead>
+                <tr>
+                  <th>Design Axis</th>
+                  <th>Selected FORGEFLOW Choice</th>
+                  <th>Rejected Alternative</th>
+                  <th>Engineering Rationale</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Service Topology</strong></td>
+                  <td>4-Layer Modular Monolith</td>
+                  <td>Distributed Microservices + Kafka</td>
+                  <td>Preserves single-transaction ACID conservation across inventory, PO tranches, and custody without 2PC/Saga complexity or exceeding a 1 GB JVM heap.</td>
+                </tr>
+                <tr>
+                  <td><strong>Forecast Pooling</strong></td>
+                  <td>Two-Pool (<code>FreeNet</code> vs <code>Reserved</code>)</td>
+                  <td>Aggregate <code>Net(T) - later_demand</code></td>
+                  <td>Blocks unreserved orders from stealing stock earmarked for critical later production while crediting usable supply arriving before future unreserved demand.</td>
+                </tr>
+                <tr>
+                  <td><strong>Snapshot Capture</strong></td>
+                  <td>Short <code>REPEATABLE READ, READ ONLY</code> + Vector Gate</td>
+                  <td>Global <code>SERIALIZABLE</code> or Long Locks</td>
+                  <td>Reads multi-query inputs from one torn-free MVCC snapshot, computes outside locks, and guards execution via sorted <code>FOR UPDATE</code> version-vector checks.</td>
+                </tr>
+                <tr>
+                  <td><strong>Browser Token Storage</strong></td>
+                  <td>Memory JWT + <code>HttpOnly</code> Cookie + <code>BroadcastChannel</code></td>
+                  <td><code>localStorage</code> Bearer Tokens</td>
+                  <td>Neutralizes XSS token theft while synchronizing single-flight refresh rotations across open browser tabs without false compromise alarms.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 1rem;">
+          <h3>STRIDE Security Threat-Model Summary</h3>
+          <div class="table-wrap">
+            <table class="tradeoff-table">
+              <thead>
+                <tr>
+                  <th>STRIDE Threat</th>
+                  <th>Attack Surface Addressed</th>
+                  <th>Engineered Control</th>
+                  <th>Verification Proof</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="stride-badge">S</span> <strong>Spoofing</strong></td>
+                  <td>Forged JWTs or spoofed client actor IDs</td>
+                  <td><code>RS256</code> <code>kid</code>-pinned verifier, boot RSA challenge, server-derived JWT subject</td>
+                  <td>Tampered key/signature &amp; spoofed-actor rejection tests</td>
+                </tr>
+                <tr>
+                  <td><span class="stride-badge">T</span> <strong>Tampering</strong></td>
+                  <td>Audit/ledger rewrite or modified retry payloads</td>
+                  <td>22 Class 2 append-only tables + <code>SHA-256</code> canonical <code>Idempotency-Key</code> digest</td>
+                  <td>Runtime SQL <code>UPDATE</code>/<code>DELETE</code>/<code>TRUNCATE</code> denied + <code>409</code> on digest mismatch</td>
+                </tr>
+                <tr>
+                  <td><span class="stride-badge">R</span> <strong>Repudiation</strong></td>
+                  <td>Disputed order release, stock hold, or action execution</td>
+                  <td>Transactional append-only JSONB audit records with correlation ID &amp; actor identity</td>
+                  <td>End-to-end audit lineage assertions across workflow state changes</td>
+                </tr>
+                <tr>
+                  <td><span class="stride-badge">I</span> <strong>Info Disclosure</strong></td>
+                  <td>Stack traces, SQL errors, or bundled local keys</td>
+                  <td>Sanitized <code>RFC 9457 ProblemDetail</code> responses, memory-only JWT, JAR exclusion filters</td>
+                  <td>Packaged JAR scan (<code>0</code> secrets/configs) + structured error contract tests</td>
+                </tr>
+                <tr>
+                  <td><span class="stride-badge">D</span> <strong>Denial of Service</strong></td>
+                  <td>Multi-tab refresh storms, unbounded lists, heap OOM</td>
+                  <td><code>BroadcastChannel</code> single-flight refresh, keyset/page tie-breakers, Hikari <code>&lt;= 5</code></td>
+                  <td>Live bounded-memory startup probes + multi-threaded race tests</td>
+                </tr>
+                <tr>
+                  <td><span class="stride-badge">E</span> <strong>Privilege Escalation</strong></td>
+                  <td>Self-granting roles, SoD bypass, SQL DDL abuse</td>
+                  <td>Non-hierarchical 9-role RBAC, dual-admin grant, SoD guard, non-owner SQL role</td>
+                  <td>Role-matrix <code>401</code>/<code>403</code> suite + last-admin lock &amp; owner validation</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section id="docs" class="section">
         <div class="section-head">
           <h2>Engineering Architecture &amp; Verification Documents</h2>
-          <p>Detailed systems documentation with Mermaid architecture diagrams and verification matrices (full source code kept privately for live technical interviews).</p>
+          <p>Detailed systems documentation with Mermaid architecture diagrams, deadlock proof, STRIDE matrix, and verification breakdowns (full source code kept privately for live technical interviews).</p>
         </div>
         <div class="doc-grid">
           <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/ARCHITECTURE_OVERVIEW.md" target="_blank" rel="noopener noreferrer">
-            <span>Architecture &amp; Domain Invariants</span>
-            <small>Modular monolith topology, O((D+S) log(D+S)) ATP &amp; locking matrix</small>
+            <span>Architecture, Deadlock Proof &amp; Invariants</span>
+            <small>Modular monolith, O((D+S) log(D+S)) ATP, total-order lock proof &amp; race catalog</small>
           </a>
           <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/SECURITY_DESIGN.md" target="_blank" rel="noopener noreferrer">
-            <span>Security &amp; Privilege Design</span>
-            <small>RS256 JWT rotation, RBAC SoD &amp; 4-class PostgreSQL allowlists</small>
+            <span>Security Design &amp; STRIDE Matrix</span>
+            <small>RS256 JWT family rotation, RBAC SoD, STRIDE table &amp; 4-class PostgreSQL allowlists</small>
           </a>
           <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/VERIFICATION_REPORT.md" target="_blank" rel="noopener noreferrer">
-            <span>Engineering Verification Report</span>
-            <small>57/57 backend tests, 7/7 SPA tests, javac 0 warnings &amp; DB proofs</small>
+            <span>Verification &amp; Disaster Recovery Report</span>
+            <small>57/57 backend specs, 7/7 SPA tests, javac 0 warnings &amp; pg_dump/pg_restore proof</small>
           </a>
         </div>
       </section>
