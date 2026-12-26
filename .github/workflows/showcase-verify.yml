@@ -43,6 +43,7 @@ jobs:
             }
             const requiredDocs = [
               "README.md",
+              "docs/REQUIREMENTS_AND_STACK.md",
               "docs/ARCHITECTURE_OVERVIEW.md",
               "docs/SECURITY_DESIGN.md",
               "docs/VERIFICATION_REPORT.md",

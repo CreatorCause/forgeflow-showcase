@@ -22,6 +22,7 @@
 | Review Focus | What to Inspect | Link |
 |---|---|---|
 | **Interactive Demo & Video** | Live Two-Pool ATP step-chart (`F-01`–`F-08`), 15-Bucket PO visualizer, `O(M log M)` lock-order & race explorer, `2m 29s` walkthrough | [**Live Hosted Showcase**](https://creatorcause.github.io/forgeflow-showcase/) |
+| **Requirements, 12 Modules & Stack** | Full Core V1 / V1.1 / V1.2 scope spec, all 12 domain modules + `shared`, 12 SPA views, 12-step E2E flow & pinned package BOM | [`docs/REQUIREMENTS_AND_STACK.md`](docs/REQUIREMENTS_AND_STACK.md) |
 | **Architecture Decision Records** | Formal trade-off records `ADR-001`..`ADR-005` (Monolith vs Microservices, Two-Pool vs Aggregate, Guards vs Serializable, SQL Roles) | [`docs/ADR_SYSTEM_DESIGN.md`](docs/ADR_SYSTEM_DESIGN.md) |
 | **Systems Architecture & Deadlock Proof** | `4`-layer modular monolith, strict total-order `PESSIMISTIC_WRITE` (`≺`), concurrency race catalog, exact `BigDecimal` & timezone rules | [`docs/ARCHITECTURE_OVERVIEW.md`](docs/ARCHITECTURE_OVERVIEW.md) |
 | **Security & STRIDE Threat Model** | `RS256` JWT + refresh-token family revocation, `BroadcastChannel` tab sync, `9`-role non-hierarchical RBAC + SoD, `4`-class SQL allowlists | [`docs/SECURITY_DESIGN.md`](docs/SECURITY_DESIGN.md) |
@@ -114,6 +115,21 @@ flowchart TB
 
 ### Capacity & Resource Envelope (8 GB Target Host)
 - **JVM & Connection Budget:** Verified end-to-end execution within `-Xms256m -Xmx1024m` heap bounds, HikariCP pool capped at `<= 5`, `67` Flyway-managed PostgreSQL `18.7` relations (`V1`–`V8`), serial `-T1` Maven runs, and lazy route-split `Recharts` bundles.
+
+---
+
+## Functional Scope, 12 Vertical Modules & Software Bill of Materials
+
+- **Release Scope (`Core V1`, `V1.1`, `V1.2`):** Core V1 delivers Identity & 9-Role SoD RBAC, Master Data/Suppliers, Immutable BOMs, Firm Demand & Release Reservations, Two-Pool ATP Sweepline, PO Revisions/15-Bucket Tranches, Shipments/Custody Floor/QA, MVCC Scorecards, Risk/Normalized Ranking/Execution, and JSONB Audit. V1.1 adds Production Execution/Variance Closure, Pre/Post-Acceptance Remedies & 10-Bucket Claims, Quantity-Specific Inventory Holds, Internal Transfers, Exceptions, Notifications, Analytics & Admin Viewer. V1.2 adds Snapshot-Isolated What-If Simulations. (Zero fake external ERP/MES/carrier integrations.)
+- **12 Domain Modules + Shared Kernel:** `identity`, `masterdata`, `supplier`, `bom`, `production`, `inventory`, `procurement`, `shipment`, `risk`, `simulation`, `operations`, `audit`, `shared` — mapped across **12 Composite SPA Views** (*Login, Dashboard, Master Data, BOM & Production, Inventory & Two-Pool Forecast, Procurement & Claims, Logistics & Custody, Production Execution, Risk & Recovery, Exceptions & Notifications, Analytics, Admin & Audit*).
+
+| Layer | Exact Software, Frameworks & Pinned Packages |
+|---|---|
+| **Runtime & Build** | Eclipse Temurin **JDK `21.0.13.1`** LTS, **Apache Maven Wrapper `3.10.3`** (`-T1`), **PostgreSQL `18.7`**, **Node.js `26.15.0`** LTS (`npm 11.21.3`), Git, GitHub Actions CI |
+| **Backend (`Spring Boot 4.2.0` BOM)** | Spring Framework `7.1.0`, Spring Security `7.2.0`, Hibernate `7.4.15.Final`, Flyway `12.11.0`, HikariCP; Starters: `webmvc`, `data-jpa`, `security`, `security-oauth2-resource-server` (`RS256` validation), `validation`, `actuator`, `flyway`, `flyway-database-postgresql`, `postgresql`; Tests: JUnit Jupiter `6.1.3`, Mockito `5.24.0`, AssertJ |
+| **Frontend (Exact `package.json` Pins)** | `react@19.3.1`, `react-dom@19.3.1`, `react-router@8.5.5`, `typescript@7.0.2`, `vite@8.4.4`, `@vitejs/plugin-react@6.3.1`, `tailwindcss@4.3.5`, `@tailwindcss/vite@4.3.5`, `recharts@3.11.3`, `lucide-react@1.93.0`, native `fetch` + `BroadcastChannel`, `vitest@5.1.2`, `@testing-library/react@16.3.3`, `jsdom@31.3.0` |
+
+> Full functional specification, release boundaries, 12-step end-to-end flow, and module matrix: [`docs/REQUIREMENTS_AND_STACK.md`](docs/REQUIREMENTS_AND_STACK.md).
 
 ---
 

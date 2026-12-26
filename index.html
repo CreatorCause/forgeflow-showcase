@@ -618,14 +618,54 @@
             </table>
           </div>
         </div>
+
+        <div class="card" style="margin-top: 1rem;">
+          <h3>12 Domain Modules, Release Scope &amp; Pinned Software Stack</h3>
+          <div class="table-wrap">
+            <table class="tradeoff-table">
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>FORGEFLOW Specification &amp; Pinned Baseline</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>12 Domain Modules + Kernel</strong></td>
+                  <td><code>identity</code> &middot; <code>masterdata</code> &middot; <code>supplier</code> &middot; <code>bom</code> &middot; <code>production</code> &middot; <code>inventory</code> &middot; <code>procurement</code> &middot; <code>shipment</code> &middot; <code>risk</code> &middot; <code>simulation</code> &middot; <code>operations</code> &middot; <code>audit</code> &middot; <code>shared</code> (strict layer boundary: <code>api</code> &rarr; <code>application</code> &rarr; <code>domain</code> &larr; <code>infrastructure</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>12 Composite SPA Views</strong></td>
+                  <td>Login, Control Tower Dashboard, Master Data &amp; Suppliers, BOM &amp; Production, Inventory &amp; Two-Pool ATP, Procurement &amp; Claims, Logistics &amp; Custody, Production Execution, Risk &amp; Recovery, Exceptions &amp; Notifications, Lazy Analytics, Admin &amp; Audit Viewer.</td>
+                </tr>
+                <tr>
+                  <td><strong>Release Scope Partition</strong></td>
+                  <td><strong>Core V1:</strong> Auth/9-role SoD, Master Data, BOMs, Release Reservations, Two-Pool ATP, POs/15-Bucket Tranches, Shipments/Custody Floor, MVCC Risk &amp; Execution &middot; <strong>V1.1:</strong> Consumption/Output/Variance, 10-Bucket Claims, Holds, Transfers, Ops &middot; <strong>V1.2:</strong> Zero-Mutation What-If Sandbox.</td>
+                </tr>
+                <tr>
+                  <td><strong>Backend &amp; DB Packages</strong></td>
+                  <td>Temurin <strong>JDK <code>21.0.13.1</code> LTS</strong>, <strong>Spring Boot <code>4.2.0</code></strong> (Spring <code>7.1.0</code>, Security <code>7.2.0</code>, Hibernate <code>7.4.15.Final</code>, Flyway <code>12.11.0</code>, HikariCP <code>&lt;= 5</code>, JUnit Jupiter <code>6.1.3</code>, Mockito <code>5.24.0</code>), Maven Wrapper <code>3.10.3</code>, <strong>PostgreSQL <code>18.7</code></strong> (<code>V1</code>–<code>V8</code>, <code>67</code> tables).</td>
+                </tr>
+                <tr>
+                  <td><strong>Frontend Pinned Stack</strong></td>
+                  <td>Node.js <code>26.15.0</code> LTS, <code>react@19.3.1</code>, <code>react-dom@19.3.1</code>, <code>react-router@8.5.5</code>, <code>typescript@7.0.2</code>, <code>vite@8.4.4</code>, <code>@vitejs/plugin-react@6.3.1</code>, <code>tailwindcss@4.3.5</code>, <code>recharts@3.11.3</code>, <code>lucide-react@1.93.0</code>, <code>vitest@5.1.2</code>, <code>@testing-library/react@16.3.3</code>, <code>jsdom@31.3.0</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section id="docs" class="section">
         <div class="section-head">
           <h2>Engineering Architecture &amp; Verification Documents</h2>
-          <p>Detailed systems documentation with Mermaid architecture diagrams, deadlock proof, STRIDE matrix, and verification breakdowns (full source code kept privately for live technical interviews).</p>
+          <p>Detailed systems documentation with Mermaid architecture diagrams, 12-module requirements spec, deadlock proof, STRIDE matrix, and verification breakdowns (full source code kept privately for live technical interviews).</p>
         </div>
         <div class="doc-grid">
+          <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/REQUIREMENTS_AND_STACK.md" target="_blank" rel="noopener noreferrer">
+            <span>Requirements, 12 Modules &amp; Stack</span>
+            <small>Core V1 / V1.1 / V1.2 scope, 12 domain modules, 12 SPA views &amp; pinned BOM</small>
+          </a>
           <a class="doc-link" href="https://github.com/CreatorCause/forgeflow-showcase/blob/main/docs/ADR_SYSTEM_DESIGN.md" target="_blank" rel="noopener noreferrer">
             <span>Architecture Decision Records (ADRs)</span>
             <small>ADR-001 to ADR-005: Monolith vs Microservices, Two-Pool ATP, Guards &amp; SQL Roles</small>
