@@ -57,5 +57,8 @@ jobs:
             if (!fs.existsSync(path.join("assets", "forgeflow.mp4"))) {
               throw new Error("Walkthrough video missing");
             }
+            if (!fs.existsSync(path.join("assets", "forgeflow-cover.png"))) {
+              throw new Error("Cover image missing");
+            }
             console.log("Showcase DOM, CSP Hygiene & Documentation Integrity: OK");
           '

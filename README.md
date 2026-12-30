@@ -11,6 +11,8 @@
 **Interactive Portfolio Showcase, Two-Pool ATP Simulator & 15-Bucket Visualizer:** **https://creatorcause.github.io/forgeflow-showcase/**  
 **Author:** [`CreatorCause`](https://github.com/CreatorCause)
 
+![FORGEFLOW — Intelligent Manufacturing & Supply Chain Control Tower Overview](assets/forgeflow-cover.png)
+
 > **Intellectual Property & Access Notice:** This public showcase repository hosts the **architecture specifications, formal domain invariants, concurrency & deadlock proofs, algorithmic complexity analysis, STRIDE security threat model, verification report, interactive GitHub Pages engineering demo, and full UI walkthrough video** for hiring managers and technical interviewers. The complete Java backend, React TypeScript SPA, and Flyway SQL migrations reside in a **private repository** and can be demonstrated live during technical interviews.
 
 ---
